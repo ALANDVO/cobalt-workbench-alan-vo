@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "acp-search-context",
+  "current_feature": "session-persistence",
   "features": [
     {
       "id": "core-skeleton",
@@ -76,15 +76,22 @@
     {
       "id": "session-persistence",
       "title": "SQLite session storage with fold ledger",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "Sessions keyed by (agent_namespace, conversation_id)",
         "Fold ledger tracks anchors, covered IDs, summaries",
         "Persistence survives container restart",
         "Migration-ready schema"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/models/session.py",
+        "backend/app/services/session_storage.py",
+        "backend/app/api/acp.py",
+        "backend/tests/test_session_persistence.py"
+      ],
+      "tests": [
+        "backend/tests/test_session_persistence.py"
+      ]
     },
     {
       "id": "oidc-auth",

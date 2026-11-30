@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-acp-search-context
+session-persistence
 
 ## Roadmap
 
@@ -54,13 +54,17 @@ Tests: `backend/tests/test_acp_status.py`
 
 ### session-persistence — SQLite session storage with fold ledger
 
-Status: planned
+Status: done
 
 Acceptance:
 - Sessions keyed by (agent_namespace, conversation_id)
 - Fold ledger tracks anchors, covered IDs, summaries
 - Persistence survives container restart
 - Migration-ready schema
+
+Implementation: `backend/app/models/session.py`, `backend/app/services/session_storage.py`, `backend/app/api/acp.py`, `backend/tests/test_session_persistence.py`
+
+Tests: `backend/tests/test_session_persistence.py`
 
 ### oidc-auth — OIDC authentication with Keycloak
 
