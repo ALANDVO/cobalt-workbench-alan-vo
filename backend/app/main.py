@@ -7,14 +7,14 @@ import logging
 import time
 
 from app.core.config import get_settings
-from app.api import health, acp
+from app.api import health, acp, oidc
 
 settings = get_settings()
 
 # Configure logging
 logging.basicConfig(
     level=getattr(logging, settings.log_level),
-    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    format="%(asctime)s %(levelname)s %(name) %(message)s",
 )
 logger = logging.getLogger(settings.app_name)
 
@@ -61,6 +61,7 @@ def create_app() -> FastAPI:
     # Include routers
     app.include_router(health.router, tags=["health"])
     app.include_router(acp.router, prefix="/acp", tags=["acp"])
+    app.include_router(oidc.router, prefix="/oidc", tags=["oidc"])
 
     return app
 
@@ -77,4 +78,3 @@ if __name__ == "__main__":
         reload=settings.environment == "development",
         log_level=settings.log_level.lower(),
     )
-
