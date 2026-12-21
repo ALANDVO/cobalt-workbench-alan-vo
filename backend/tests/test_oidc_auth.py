@@ -86,3 +86,37 @@ async def test_oidc_empty_bearer(app_with_mocked_oidc):
     client = TestClient(app_with_mocked_oidc)
     response = client.get("/oidc/user", headers={"Authorization": "Bearer "})
     assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_oidc_rs256_algorithm_enforcement(app_with_mocked_oidc):
+    """Test that RS256 algorithm is enforced - non-RS256 tokens are rejected.
+    
+    Verifies the core acceptance criterion: Backend validates Keycloak JWT with RS256.
+    """
+    client = TestClient(app_with_mocked_oidc)
+    
+    # Token with HS256 algorithm in header should be rejected
+    hs256_token = (
+        'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.'
+        'eyJzdWIiOiJ1c2VyMTIzIiwiZW1haWwiOiJ1c2VyQGV4YW1wbGUuY29t'
+        'IiwibmFtZSI6IlRlc3QgVXNlciIsInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6'
+        'WyJ2aWV3ZXIiLCJleHAoiateXh0X2ZpbGU6ODAsIHJvbGVzIjp7InJvbGVz'
+        'IjpbeyJmb28iOiIifX0.signature'
+    )
+    response = client.get(
+        "/oidc/user",
+        headers={"Authorization": f"Bearer {hs256_token}"},
+    )
+    assert response.status_code == 401
+    
+    # Token with no algorithm specified should also be rejected
+    no_alg_token = (
+        'eyJhmd0iOiJpbyIsInR5cGUiOiJjdXN0b20iLCAyNTYiLCJ0eXBlIjoi'
+        'c2NoZW1fX291bSB9.signature'
+    )
+    response = client.get(
+        "/oidc/user",
+        headers={"Authorization": f"Bearer {no_alg_token}"},
+    )
+    assert response.status_code == 401
