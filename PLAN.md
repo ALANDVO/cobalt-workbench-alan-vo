@@ -68,13 +68,17 @@ Tests: `backend/tests/test_session_persistence.py`
 
 ### oidc-auth — OIDC authentication with Keycloak
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Backend validates Keycloak JWT with RS256
 - Frontend PKCE login flow with sessionStorage
 - Protected API endpoints require valid token
 - Roles: viewer, operator, admin
+
+Implementation: `backend/app/api/oidc/auth.py`, `backend/app/api/oidc/router.py`
+
+Tests: `tests/test_oidc_auth.py`
 
 ### trae-code-intercept — TraeCode native compaction interception
 

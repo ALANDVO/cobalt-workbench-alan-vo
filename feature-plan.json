@@ -96,15 +96,20 @@
     {
       "id": "oidc-auth",
       "title": "OIDC authentication with Keycloak",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "Backend validates Keycloak JWT with RS256",
         "Frontend PKCE login flow with sessionStorage",
         "Protected API endpoints require valid token",
         "Roles: viewer, operator, admin"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/api/oidc/auth.py",
+        "backend/app/api/oidc/router.py"
+      ],
+      "tests": [
+        "tests/test_oidc_auth.py"
+      ]
     },
     {
       "id": "trae-code-intercept",
