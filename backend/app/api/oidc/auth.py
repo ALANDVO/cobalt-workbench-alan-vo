@@ -101,3 +101,43 @@ async def get_current_user(
     user_info = await validate_jwt_token(token)
 
     return user_info
+
+
+# Role-based access control
+
+_VALID_ROLES: set[str] = {"viewer", "operator", "admin"}
+
+
+async def get_current_user_with_roles(
+    request: Request,
+    required_roles: set[str] = _VALID_ROLES,
+) -> dict:
+    """FastAPI dependency that validates the Authorization Bearer token
+    and checks that the user has the required roles.
+
+    Args:
+        request: FastAPI request object containing the Authorization header.
+        required_roles: Set of role strings that the user must have
+            to access the endpoint. Defaults to all valid Keycloak roles.
+
+    Returns:
+        The user payload dict if validation and role checking pass.
+
+    Raises:
+        HTTPException: 401 if authentication fails or user lacks required roles.
+    """
+    user_info = await get_current_user(request)
+
+    user_role_strings: set[str] = set()
+    realm_access = user_info.get("realm_access", {})
+    if isinstance(realm_access, dict):
+        user_role_strings = set(realm_access.get("roles", []))
+
+    if not required_roles & user_role_strings:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="insufficient_scope",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return user_info
