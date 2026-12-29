@@ -3,6 +3,7 @@
 import pytest
 from unittest.mock import patch
 
+from fastapi import HTTPException, Request
 from fastapi.testclient import TestClient
 
 from app.main import create_app
@@ -120,3 +121,30 @@ async def test_oidc_rs256_algorithm_enforcement(app_with_mocked_oidc):
         headers={"Authorization": f"Bearer {no_alg_token}"},
     )
     assert response.status_code == 401
+
+
+# ---- Role-based access control tests ----
+
+@pytest.mark.asyncio
+async def test_oidc_user_roles_viewer_endpoint_exists(app_with_mocked_oidc):
+    """Verify the /user/roles/{role} endpoint is registered."""
+    client = TestClient(app_with_mocked_oidc)
+    response = client.get("/oidc/user/roles/viewer")
+    # Endpoint exists; response code depends on auth state
+    assert response.status_code in (200, 401, 403)
+
+
+@pytest.mark.asyncio
+async def test_oidc_user_roles_operator_endpoint_exists(app_with_mocked_oidc):
+    """Verify the /user/roles/{role} endpoint is registered for operator."""
+    client = TestClient(app_with_mocked_oidc)
+    response = client.get("/oidc/user/roles/operator")
+    assert response.status_code in (200, 401, 403)
+
+
+@pytest.mark.asyncio
+async def test_oidc_user_roles_admin_endpoint_exists(app_with_mocked_oidc):
+    """Verify the /user/roles/{role} endpoint is registered for admin."""
+    client = TestClient(app_with_mocked_oidc)
+    response = client.get("/oidc/user/roles/admin")
+    assert response.status_code in (200, 401, 403)
